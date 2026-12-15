@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GearGenie mind map</title>
+<meta name="claude:search" content="A mind map of GearGenie, a maintenance troubleshooting assistant for industrial machines. Eight branches show what each part gives the user and how it will be built, followed by the build order. Also a project roadmap or feature breakdown.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: central spine with four branches each side; one column on phones */
+  --bg:#eef1f3; --card:#ffffff; --ink:#17222b; --muted:#56646f; --line:#9aa8b3; --accent:#a85d00; --hub:#17222b; --hubink:#ffc547;
+  --display:"Barlow Semi Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11181e;--card:#1a242c;--ink:#e6edf2;--muted:#9fb0bd;--line:#4a5a67;--accent:#ffb43a;--hub:#ffb43a;--hubink:#17222b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11181e;--card:#1a242c;--ink:#e6edf2;--muted:#9fb0bd;--line:#4a5a67;--accent:#ffb43a;--hub:#ffb43a;--hubink:#17222b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);padding:32px 16px 48px}
+main{max-width:1060px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:34px}
+header p{margin:4px 0 28px;color:var(--muted);max-width:65ch}
+.map{display:grid;grid-template-columns:1fr 150px 1fr;column-gap:0;row-gap:16px;position:relative}
+.map::before{content:"";position:absolute;left:50%;top:40px;bottom:40px;width:2px;margin-left:-1px;background:var(--line)}
+.hub{grid-column:2;grid-row:1 / span 4;align-self:center;justify-self:center;position:relative;z-index:1;background:var(--hub);color:var(--hubink);font:700 22px/1.2 var(--display);padding:18px 14px;border-radius:6px;text-align:center}
+.node{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;position:relative}
+.node::after{content:"";position:absolute;top:50%;width:75px;height:2px;background:var(--line)}
+.l{grid-column:1}.l::after{left:100%}
+.r{grid-column:3}.r::after{right:100%}
+.node h2{font-size:21px;border-bottom:3px solid var(--accent);padding-bottom:4px;margin-bottom:8px}
+h3{font-size:14px;color:var(--accent);margin-top:8px}
+ul{margin:2px 0 0;padding-left:18px}
+.flow{margin-top:40px}
+.flow h2{font-size:24px;margin-bottom:10px}
+ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+ol li{counter-increment:s;background:var(--card);border-left:4px solid var(--accent);border-radius:4px;padding:10px 12px}
+ol li b{display:block;font:700 17px var(--display)}
+ol li b::before{content:counter(s) ". "}
+@media (max-width:760px){
+  .map{grid-template-columns:1fr}
+  .map::before,.node::after{display:none}
+  .hub,.l,.r{grid-column:1;grid-row:auto}
+  .hub{justify-self:stretch;order:-1}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>GearGenie mind map</h1>
+  <p>A technician picks a machine, describes a fault such as "Delta VFD showing OC", and gets steps with page numbers from the manual and past fixes.</p>
+</header>
+
+<div class="map">
+  <div class="hub">GearGenie</div>
+
+  <section class="node l"><h2>1. Manual library</h2>
+    <h3>What you get</h3><ul><li>Upload PDF manuals for VFDs, PLCs, motors, pumps</li><li>Each tagged by brand and model</li></ul>
+    <h3>What we build</h3><ul><li>PyMuPDF reads headings, tables, page images</li><li>Chunks split by section, page numbers kept</li><li>Fault code tables saved row by row</li></ul>
+  </section>
+  <section class="node r"><h2>2. Search</h2>
+    <h3>What you get</h3><ul><li>Pick brand or machine first</li><li>Results only from the right manuals</li></ul>
+    <h3>What we build</h3><ul><li>BM25 for exact codes, Gemini embeddings in Qdrant for meaning</li><li>Merge both lists, then cross-encoder re-ranks</li></ul>
+  </section>
+
+  <section class="node l"><h2>3. Troubleshooting chat</h2>
+    <h3>What you get</h3><ul><li>Step-by-step checks with page citations</li><li>Safety warnings before the steps</li></ul>
+    <h3>What we build</h3><ul><li>Gemini answers only from retrieved text</li><li>Says "not in the manual" when support is weak</li><li>Tap a citation to open that page</li></ul>
+  </section>
+  <section class="node r"><h2>4. Photo lookup</h2>
+    <h3>What you get</h3><ul><li>Snap a nameplate or error screen</li><li>The right manual is selected for you</li></ul>
+    <h3>What we build</h3><ul><li>Gemini vision returns model and error code</li><li>Technician confirms before searching</li></ul>
+  </section>
+
+  <section class="node l"><h2>5. Maintenance log</h2>
+    <h3>What you get</h3><ul><li>Record a fix, such as "replaced capacitor, fixed E07"</li><li>Later answers mention similar past fixes</li></ul>
+    <h3>What we build</h3><ul><li>Log form and searchable log store</li><li>About 200 synthetic entries, marked as synthetic</li><li>Past fixes shown apart from manual text</li></ul>
+  </section>
+  <section class="node r"><h2>6. Roles</h2>
+    <h3>What you get</h3><ul><li>Technician: chat, photo, add logs</li><li>Supervisor: review logs, see dashboard</li><li>Admin: manuals and users</li></ul>
+    <h3>What we build</h3><ul><li>Login with a role per user</li><li>FastAPI checks the role on every request</li></ul>
+  </section>
+
+  <section class="node l"><h2>7. Evaluation dashboard</h2>
+    <h3>What you get</h3><ul><li>Scores for retrieval, faithfulness, hallucination</li><li>Before and after comparisons</li></ul>
+    <h3>What we build</h3><ul><li>100 test questions, answers checked by hand</li><li>Hit rate and ranking scores, plus RAGAS</li></ul>
+  </section>
+  <section class="node r"><h2>8. Platform</h2>
+    <h3>What you get</h3><ul><li>Works well on a phone on the shop floor</li><li>Runs from one Docker setup</li></ul>
+    <h3>What we build</h3><ul><li>Next.js front end, FastAPI back end</li><li>Postgres for users, machines, logs</li><li>uv for Python, pnpm for JavaScript</li></ul>
+  </section>
+</div>
+
+<section class="flow">
+  <h2>Build order</h2>
+  <ol>
+    <li><b>Cited answers</b>Upload one Delta VFD manual, search it, answer with page numbers.</li>
+    <li><b>First measurements</b>30 test questions, so every later change has a score.</li>
+    <li><b>Phone web app</b>Chat screen, machine filter, citation viewer.</li>
+    <li><b>Maintenance log</b>Log fixes and use them in answers.</li>
+    <li><b>Photo lookup</b>Nameplate and error screen reading.</li>
+    <li><b>Roles</b>Login for technician, supervisor, admin.</li>
+    <li><b>Dashboard and deploy</b>Grow to 100 questions, ship with Docker.</li>
+  </ol>
+</section>
+</main>
+</body>
+</html>

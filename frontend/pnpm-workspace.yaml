@@ -1,0 +1,5 @@
+# Local preference: reuse the shared package store on this computer.
+storeDir: D:/projects/.shared-dependencies/pnpm-store
+packageImportMethod: hardlink
+allowBuilds:
+  sharp: false

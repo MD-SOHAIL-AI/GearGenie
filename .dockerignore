@@ -1,0 +1,9 @@
+.env
+.git
+data
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+frontend/out
+frontend/pnpm-workspace.yaml
